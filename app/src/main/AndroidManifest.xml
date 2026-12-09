@@ -51,6 +51,8 @@
         <activity android:name=".preparelesson.PrepareLessonActivity" />
         <activity android:name=".resourcecenter.ResourceCenterActivity" />
         <activity android:name=".resourcecenter.CloudFilePickerActivity" />
+        <activity android:name=".plaso.PlasoCloudFilePickerActivity" />
+        <activity android:name=".plaso.PlasoPreloadCatalogActivity" />
     </application>
 
 </manifest>

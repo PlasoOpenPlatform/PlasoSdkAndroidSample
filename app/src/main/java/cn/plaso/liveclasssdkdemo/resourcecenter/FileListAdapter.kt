@@ -17,6 +17,7 @@ data class FileItem(
     val totalPages: Int,
     val id: String,
     val preparsed: Boolean,
+    val targetPath: String = "",
     val info: Any? = null // optional structured info when url is blank
 )
 

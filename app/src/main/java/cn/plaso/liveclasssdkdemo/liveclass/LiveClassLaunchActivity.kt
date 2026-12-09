@@ -14,6 +14,8 @@ import android.widget.EditText
 import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.edit
@@ -30,6 +32,9 @@ import cn.plaso.liveclasssdkdemo.SignHelper
 import cn.plaso.liveclasssdkdemo.config.AdvancedConfig
 import cn.plaso.liveclasssdkdemo.config.LiveClassSettings
 import cn.plaso.liveclasssdkdemo.forceLandscapeOnPhone
+import cn.plaso.liveclasssdkdemo.plaso.PlasoIntegrationStore
+import cn.plaso.liveclasssdkdemo.plaso.PlasoPreloadCatalogActivity
+import cn.plaso.liveclasssdkdemo.preload.PreloadListSupport
 import cn.plaso.upime.ClassConfig
 import cn.plaso.upime.ClassConfig.CAST
 import cn.plaso.upime.ClassConfig.QIANGDAQI
@@ -79,6 +84,18 @@ class LiveClassLaunchActivity : AppCompatActivity(), CompoundButton.OnCheckedCha
     private lateinit var swSelect: SwitchCompat
     private lateinit var cbSignIn: CheckBox
     private lateinit var cbVote: CheckBox
+    private lateinit var swEnableFilePreload: SwitchCompat
+    private lateinit var swSupportStudentCloudBox: SwitchCompat
+    private lateinit var etPreloadListJson: EditText
+
+    private val catalogLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode != RESULT_OK) return@registerForActivityResult
+            val json = result.data?.getStringExtra(PlasoPreloadCatalogActivity.RESULT_PRELOAD_JSON)
+                ?: return@registerForActivityResult
+            etPreloadListJson.setText(json)
+            LiveClassSettings.preloadListJson = json
+        }
 
     private val teachToolIds = arrayOf(
         R.id.line_key, R.id.dashline_key, R.id.triangle_key,
@@ -130,6 +147,10 @@ class LiveClassLaunchActivity : AppCompatActivity(), CompoundButton.OnCheckedCha
         swSelect = findViewById(R.id.selectSwitch)
         cbSignIn = findViewById(R.id.sc_signin)
         cbVote = findViewById(R.id.sc_vote)
+        swEnableFilePreload = findViewById(R.id.swEnableFilePreload)
+        swSupportStudentCloudBox = findViewById(R.id.swSupportStudentCloudBox)
+        etPreloadListJson = findViewById(R.id.etPreloadListJson)
+        findViewById<Button>(R.id.btnOpenPreloadCatalog).setOnClickListener { openPreloadCatalog() }
         toolBoxIds.forEach { findViewById<CheckBox>(it).setOnCheckedChangeListener(this) }
 
         val btnAdvanced = findViewById<Button>(R.id.btnAdvanced)
@@ -202,6 +223,9 @@ class LiveClassLaunchActivity : AppCompatActivity(), CompoundButton.OnCheckedCha
         swSelect.isChecked = LiveClassSettings.supportSelect
         cbSignIn.isChecked = LiveClassSettings.enableLiveSign
         cbVote.isChecked = LiveClassSettings.enableVote
+        swEnableFilePreload.isChecked = LiveClassSettings.enableFilePreload
+        etPreloadListJson.setText(LiveClassSettings.preloadListJson)
+        swSupportStudentCloudBox.isChecked = LiveClassSettings.supportStudentCloudBox
         if (LiveClassSettings.hasToolBoxItems()) {
             applyToolBoxMask(LiveClassSettings.toolBoxItems)
         } else {
@@ -257,6 +281,9 @@ class LiveClassLaunchActivity : AppCompatActivity(), CompoundButton.OnCheckedCha
         LiveClassSettings.supportSelect = swSelect.isChecked
         LiveClassSettings.enableLiveSign = cbSignIn.isChecked
         LiveClassSettings.enableVote = cbVote.isChecked
+        LiveClassSettings.enableFilePreload = swEnableFilePreload.isChecked
+        LiveClassSettings.supportStudentCloudBox = swSupportStudentCloudBox.isChecked
+        LiveClassSettings.preloadListJson = etPreloadListJson.text?.toString().orEmpty()
         LiveClassSettings.teachToolTypes = teachToolTypes
         syncToolBoxItemsFromViews()
         val editModes = resources.getStringArray(R.array.edit_element_mode_values)
@@ -283,6 +310,21 @@ class LiveClassLaunchActivity : AppCompatActivity(), CompoundButton.OnCheckedCha
 
         saveCurrentConfigs()
 
+        val preloadEnabled = swEnableFilePreload.isChecked
+        val raw = etPreloadListJson.text?.toString().orEmpty().trim()
+        LiveClassSettings.enableFilePreload = preloadEnabled
+        LiveClassSettings.preloadListJson = raw
+
+        if (preloadEnabled) {
+            if (raw.isNotEmpty() && PreloadListSupport.parseManualListJson(raw) == null) {
+                Toast.makeText(this, R.string.preload_json_invalid, Toast.LENGTH_LONG).show()
+                return
+            }
+            PlasoIntegrationStore.beginLiveSession(meetingId.trim(), true, raw)
+        } else {
+            PlasoIntegrationStore.endLiveSession()
+        }
+
         // SDK 参数配置
         val parameter = UpimeParameter().apply {
             waterMark = "liveclassdemo"
@@ -301,6 +343,8 @@ class LiveClassLaunchActivity : AppCompatActivity(), CompoundButton.OnCheckedCha
         val config = ClassConfig().apply {
             classURL = if (TextUtils.isEmpty(AdvancedConfig.hostAddr)) query else "${AdvancedConfig.hostAddr}?$query"
             host = Config.server
+            // 告知 Flutter 当前设备类型：否则 Flutter 仅按窗口尺寸判断（扣除系统栏后 <600 会被当成手机，没有窗口最小化管理器等平板布局能力）
+            deviceType = if (cn.plaso.Globals.isPad(this@LiveClassLaunchActivity)) UpimeConfig.DEVICE_PAD else UpimeConfig.DEVICE_PHONE
             features = featureMask
             keyForColor = AdvancedConfig.keyForColor
             redPacketLimit = AdvancedConfig.redPacketLimit
@@ -320,6 +364,7 @@ class LiveClassLaunchActivity : AppCompatActivity(), CompoundButton.OnCheckedCha
             enableRearCamera = AdvancedConfig.enableRearCamera
             supportHighlighter = LiveClassSettings.supportHighlighter
             supportLocalFile = LiveClassSettings.localFileSupport
+            supportStudentCloudBox = LiveClassSettings.supportStudentCloudBox
             enableSaveBoard = LiveClassSettings.enableSaveBoard
             enableStarShow = AdvancedConfig.enableStarShow
             enableRecallMsg = AdvancedConfig.enableRecallMsg
@@ -343,7 +388,9 @@ class LiveClassLaunchActivity : AppCompatActivity(), CompoundButton.OnCheckedCha
 
         DemoApp.upime.launchLiveClass(config, object : ILiveClassListener {
             override fun onLiveClassReady(upimeBoard: UpimeBoard?) { DemoApp.upimeBoard = upimeBoard }
-            override fun onExited(exitCode: Int, meetingId: String) {}
+            override fun onExited(exitCode: Int, meetingId: String) {
+                PlasoIntegrationStore.endLiveSession()
+            }
             override fun onSkinChanged(skinId: Int) {}
             override fun onUpimeBoardSaved(p0: Context?, p1: UpimeBoardData?, p2: IBoardCallback?) { p2?.onSaveSuccess() }
         })
@@ -381,6 +428,9 @@ class LiveClassLaunchActivity : AppCompatActivity(), CompoundButton.OnCheckedCha
             it["d_enableObjectEraser"] = LiveClassSettings.editElementMode
             it["d_lowLatencyClass"] = if (AdvancedConfig.lowLatencyClass) 1 else 0
             it["topic"] = etClassName.text?.toString().orEmpty()
+            if (PlasoIntegrationStore.sessionActive && PlasoIntegrationStore.enableFilePreload) {
+                it["d_preload"] = 1
+            }
         }
         return SignHelper.sign(params, Config.appKey)
     }
@@ -493,6 +543,13 @@ class LiveClassLaunchActivity : AppCompatActivity(), CompoundButton.OnCheckedCha
         }
         toolBoxItems = mask
         LiveClassSettings.toolBoxItems = toolBoxItems
+    }
+
+    private fun openPreloadCatalog() {
+        val meetingId = etMeetingId.text?.toString()?.trim().orEmpty()
+        catalogLauncher.launch(
+            PlasoPreloadCatalogActivity.intent(this, meetingId),
+        )
     }
 
     private fun buildFeatureMask(toolBoxMask: Int): Int {

@@ -1,6 +1,7 @@
 package cn.plaso.liveclasssdkdemo.resourcecenter
 
 import android.util.Log
+import cn.plaso.liveclasssdkdemo.preload.PlasoPreparseClient
 import com.google.gson.Gson
 import okhttp3.Call
 import okhttp3.Callback
@@ -65,6 +66,25 @@ object PreParseFileHelper {
             .build()
         Log.d(TAG, "fetchSignedOriginalDocumentUrl: $httpUrl")
         requestParsedUrl(httpUrl, callback)
+    }
+
+    /** Plaso 通道课堂内资料中心：走 /api/plaso/files/{id}/parsed-url */
+    fun fetchPreParseFileNamePlaso(info: Any?, suffix: String?, callback: (String?) -> Unit) {
+        if (suffix == PICTURE_MODE_SOURCE_SUFFIX) {
+            val id = extractPreParseFileId(info)
+            if (id.isNullOrBlank()) {
+                callback(null)
+                return
+            }
+            requestParsedUrl(PlasoPreparseClient.buildParsedUrl(id, suffix), callback)
+            return
+        }
+        val id = extractPreParseFileId(info) ?: run {
+            callback(null)
+            return
+        }
+        val fileName = "_i$suffix"
+        requestParsedUrl(PlasoPreparseClient.buildParsedUrl(id, fileName), callback)
     }
 
     /** getPreParseFileName：窗口模式页资源；suffix=? 为 SDK 图片模式兜底 */

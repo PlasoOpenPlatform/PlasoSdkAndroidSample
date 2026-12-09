@@ -89,4 +89,19 @@ object LiveClassSettings {
     var enableLiveSign: Boolean
         get() = sp.getBoolean("enable_live_sign", false)
         set(value) = sp.edit { putBoolean("enable_live_sign", value) }
+
+    /** `getPreloadFiles` 手工 JSON：`[[targetPath, name, type], ...]` */
+    var preloadListJson: String
+        get() = sp.getString("preload_list_json", "") ?: ""
+        set(value) = sp.edit { putString("preload_list_json", value) }
+
+    /** 是否允许学生使用资料中心插入文件（ClassConfig.supportStudentCloudBox），独立于 preload */
+    var supportStudentCloudBox: Boolean
+        get() = sp.getBoolean("support_student_cloud_box", false)
+        set(value) = sp.edit { putBoolean("support_student_cloud_box", value) }
+
+    /** 进课 query 是否带 `d_preload=1` */
+    var enableFilePreload: Boolean
+        get() = sp.getBoolean("enable_file_preload", false)
+        set(value) = sp.edit { putBoolean("enable_file_preload", value) }
 }

@@ -5,10 +5,13 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.util.Log
 import cn.plaso.liveclasssdkdemo.config.AdvancedConfig
-import cn.plaso.liveclasssdkdemo.config.LiveClassSettings
 import cn.plaso.liveclasssdkdemo.config.MiniLessonSettings
 import cn.plaso.liveclasssdkdemo.config.PrepareLessonSettings
 import cn.plaso.liveclasssdkdemo.minilesson.LessonInfoWrap
+import cn.plaso.liveclasssdkdemo.config.LiveClassSettings
+import cn.plaso.liveclasssdkdemo.plaso.PlasoCloudFilePickerActivity
+import cn.plaso.liveclasssdkdemo.plaso.PlasoIntegrationStore
+import cn.plaso.liveclasssdkdemo.plaso.PlasoResourceBridge
 import cn.plaso.liveclasssdkdemo.resourcecenter.CloudFilePickerActivity
 import cn.plaso.liveclasssdkdemo.resourcecenter.PreParseFileHelper
 import cn.plaso.upime.*
@@ -26,7 +29,6 @@ class DemoApp : Application() {
         lateinit var app: DemoApp
         lateinit var upime: StyleUpime
         var newPPt: Boolean = false
-
     }
 
     lateinit var resProvider: IResourceProvider
@@ -39,13 +41,23 @@ class DemoApp : Application() {
         PrepareLessonSettings.init(this)
         AdvancedConfig.init(this)
 
-        resProvider = object : IResourceProvider {
+        resProvider = PlasoResourceBridge.attachPreloadIfSupported(object : IResourceProvider {
             override fun supportResourceCenter(): Boolean {
                 return true
             }
 
             override fun showResourceCenter(checkAi: Boolean) {
-                val intent = Intent(applicationContext, CloudFilePickerActivity::class.java)
+                val target = if (PlasoIntegrationStore.sessionActive) {
+                    PlasoCloudFilePickerActivity::class.java
+                } else {
+                    CloudFilePickerActivity::class.java
+                }
+                Log.i(
+                    TAG,
+                    "[PreParsedInsert] showResourceCenter checkAi=$checkAi sessionActive=${PlasoIntegrationStore.sessionActive} " +
+                        "target=${target.simpleName} boardNull=${upimeBoard == null}",
+                )
+                val intent = Intent(applicationContext, target)
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 startActivity(intent)
             }
@@ -133,19 +145,23 @@ class DemoApp : Application() {
                 suffix: String?,
                 callback: IResourceCallback?
             ) {
-                // 这个info就是调用insertObject插入时候UpimeObject里面的info参数，回调回来的。
                 // 形如：[parsed, {id=xxxx}]；suffix=? 为图片模式拉原始文档签名 URL
-                Log.d(TAG, "getPreParseFileName $info , $suffix")
-                PreParseFileHelper.fetchPreParseFileName(info, suffix) { realUrl ->
+                Log.i(TAG, "[PreParsedInsert] getPreParseFileName info=$info suffix=$suffix sessionActive=${PlasoIntegrationStore.sessionActive}")
+                val deliver: (String?) -> Unit = { realUrl ->
                     android.os.Handler(android.os.Looper.getMainLooper()).post {
                         if (!realUrl.isNullOrBlank()) {
-                            Log.d(TAG, "getPreParseFileName realUrl=$realUrl")
+                            Log.i(TAG, "[PreParsedInsert] getPreParseFileName realUrl=$realUrl")
                             callback?.onFilePath(realUrl)
                         } else {
-                            Log.e(TAG, "getPreParseFileName failed")
+                            Log.e(TAG, "[PreParsedInsert] getPreParseFileName failed")
                             callback?.onFilePath(null)
                         }
                     }
+                }
+                if (PlasoIntegrationStore.sessionActive) {
+                    PreParseFileHelper.fetchPreParseFileNamePlaso(info, suffix, deliver)
+                } else {
+                    PreParseFileHelper.fetchPreParseFileName(info, suffix, deliver)
                 }
             }
 
@@ -168,8 +184,7 @@ class DemoApp : Application() {
             override fun getWebviewUrl(type: Int, callback: IUrlCallback?) {
                 callback?.onGetUrl("https://www.plaso.cn")
             }
-
-        }
+        })
         upime = StyleUpime.create(this, "demo", resProvider)
     }
 

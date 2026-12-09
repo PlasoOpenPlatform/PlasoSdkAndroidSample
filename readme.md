@@ -4,7 +4,7 @@
 
 ## 体验包下载（Release APK）
 
-已提供签名好的体验 APK（当前对应 `styleupime` **1.68.110**），可直接安装体验，无需先编译工程。
+已提供签名好的体验 APK（当前对应 `styleupime` **1.74.111**），可直接安装体验，无需先编译工程。
 
 - **推荐（OSS）**：[PlasoSdkAndroidSample-release.apk](http://hz-public-files.oss-cn-hangzhou.aliyuncs.com/dev-plaso/dev-prod/PlasoSdkAndroidSample-release.apk)
 - GitHub Release（备用）：https://github.com/PlasoOpenPlatform/PlasoSdkAndroidSample/releases/latest

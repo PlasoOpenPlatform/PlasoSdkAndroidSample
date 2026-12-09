@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_plaso_upload"
+        android:title="@string/preload_upload_plaso"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_plaso_select"
+        android:title="@string/preload_catalog_start_select"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_plaso_refresh"
+        android:title="@string/plaso_channel_refresh_list"
+        app:showAsAction="never" />
+</menu>

@@ -6,6 +6,7 @@
     <string name="main_minilesson_button">Create Mini Lesson (MiniLesson)</string>
     <string name="main_preparelesson_button">Prepare Lesson (PrepareLesson)</string>
 
+
     <string name="enter_live_class">Enter Live Class</string>
     <string name="enter_prepare_lesson">Enter Prepare Lesson</string>
     <string name="create_new_mini_lesson">Create New Mini Lesson</string>
@@ -200,6 +201,42 @@
 
     <string name="cloud_tab_non_preparsed">Non-preparsed Files</string>
     <string name="cloud_tab_preparsed">Preparsed Files</string>
+    <string name="preparsed_insert_choose_title">Choose insert path</string>
+    <string name="preparsed_insert_choose_message">Pre-parsed files: try the new or legacy SDK path.</string>
+    <string name="preparsed_insert_new">Server resolve (new)</string>
+    <string name="preparsed_insert_legacy">Client sign (legacy)</string>
+    <string name="preparsed_insert_missing_target_path">Missing targetPath; cannot use new API</string>
+    <string name="preparsed_insert_unsupported_type">File type not supported for new API</string>
+    <string name="preparsed_insert_no_board">Classroom not ready</string>
+    <string name="preparsed_insert_failed">New API insert failed</string>
+    <string name="plaso_channel_refresh_list">Refresh catalog</string>
+    <string name="preload_section_title">File preload (getPreloadFiles)</string>
+    <string name="preload_enable_switch">Enable d_preload=1</string>
+    <string name="support_student_cloud_box_switch">Allow students to open resource center</string>
+    <string name="preload_list_hint">JSON [[targetPath, name, type], …]</string>
+    <string name="preload_list_json_hint">e.g. [[\"oss://…\", \"demo.pdf\", 100]]</string>
+    <string name="preload_pick_from_catalog">Catalog</string>
+    <string name="preload_upload_plaso">Upload</string>
+    <string name="preload_uploading">Uploading…</string>
+    <string name="preload_upload_success">Uploaded</string>
+    <string name="preload_upload_type_rejected">Unsupported file type</string>
+    <string name="preload_catalog_title">Catalog</string>
+    <string name="preload_catalog_start_select">Select</string>
+    <string name="preload_catalog_cancel_select">Cancel</string>
+    <string name="preload_catalog_selected_count">Selected: 0</string>
+    <string name="preload_catalog_selected_count_fmt">Selected: %1$d</string>
+    <string name="preload_catalog_hint_no_meeting">Upload only; enter meeting ID to bind on confirm.</string>
+    <string name="preload_catalog_hint_with_meeting">Meeting %1$s: upload only; bind and fill JSON after confirm.</string>
+    <string name="preload_bind_partial_title">Partial bind failure</string>
+    <string name="preload_bind_partial_message">%1$d/%2$d files not bound; JSON will still apply.</string>
+    <string name="preload_open_catalog">Catalog</string>
+    <string name="preload_upload_failed">Upload failed: %1$s</string>
+    <string name="preload_upload_bind_failed">Bind failed: %1$s</string>
+    <string name="preload_pick_dialog_title">Select preload files</string>
+    <string name="preload_pick_loading">Loading pre-parsed list…</string>
+    <string name="preload_pick_empty">No targetPath available</string>
+    <string name="preload_pick_failed">Load failed: %1$s</string>
+    <string name="preload_json_invalid">Invalid preload JSON</string>
     <string name="cloud_file_ppt_v1">PPT Parse V1.pptx</string>
     <string name="cloud_file_ppt_v2">PPT Parse V2.pptx</string>
     <string name="cloud_file_test_pptx">Test.pptx</string>

@@ -68,13 +68,13 @@ class EnvAccountConfigActivity : AppCompatActivity() {
         val envIndex = envArray.indexOf(savedEnv).coerceAtLeast(0)
         spEnv.setSelection(envIndex)
         applyEnv(envArray[envIndex])
-        updateAppIdList(envArray[envIndex] == "dev")
+        updateAppIdList(envArray[envIndex])
 
         spEnv.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 val env = envArray[position]
                 applyEnv(env)
-                updateAppIdList(env == "dev")
+                updateAppIdList(env)
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
@@ -110,7 +110,8 @@ class EnvAccountConfigActivity : AppCompatActivity() {
         DemoApp.sp.edit { putString("env", env) }
     }
 
-    private fun updateAppIdList(isDev: Boolean) {
+    private fun updateAppIdList(env: String) {
+        val isDev = env == "dev"
         appIdArray = resources.getStringArray(if (isDev) R.array.appId else R.array.appId_for_test).toList()
         appKeyArray = resources.getStringArray(if (isDev) R.array.appKey else R.array.appKey_for_test).toList()
         if (appIdArray.isEmpty()) {
@@ -121,8 +122,11 @@ class EnvAccountConfigActivity : AppCompatActivity() {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spAppId.adapter = adapter
 
-        val currentAppId = DemoApp.sp.getString("appId", appIdArray[0])
-        spAppId.setSelection(appIdArray.indexOf(currentAppId).coerceAtLeast(0))
+        val defaultAppId = appIdArray[0]
+        val currentAppId = DemoApp.sp.getString("appId", defaultAppId)
+        val preferredIndex = appIdArray.indexOf(currentAppId).takeIf { it >= 0 }
+            ?: appIdArray.indexOf(defaultAppId).coerceAtLeast(0)
+        spAppId.setSelection(preferredIndex)
 
         spAppId.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
